@@ -19,17 +19,14 @@
   #cur{display:inline-block;width:.6em;height:1.1em;background:#3dff8a;vertical-align:-2px;animation:bl 1s steps(1) infinite;box-shadow:0 0 8px #3dff8a}
   #term.glitch{animation:gl .9s steps(9) forwards}
   #term.gone{display:none}
-  /* bosishdan oldingi "karimova" + yurak stikeri */
-  #stk{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;
-    pointer-events:none;transition:opacity .35s,transform .35s;animation:stkIn .7s cubic-bezier(.2,1.6,.4,1) .3s both}
-  #stk.hide{animation:stkOut .35s ease-in forwards}
-  @keyframes stkOut{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
-  #stk svg{width:clamp(110px,34vw,170px);height:auto;transform:rotate(-9deg);filter:drop-shadow(0 6px 10px #0009) drop-shadow(0 0 18px #ff3d8a66);
-    animation:beat 1.07s ease-in-out infinite}
-  #stk .nm{font-family:"Marck Script","Segoe Script",cursive;font-size:clamp(44px,13vw,76px);color:#ff4f97;transform:rotate(-4deg);
-    -webkit-text-stroke:9px #fff;paint-order:stroke fill;filter:drop-shadow(0 5px 8px #000a);line-height:1}
-  @keyframes beat{0%,100%{transform:rotate(-9deg) scale(1)}12%{transform:rotate(-9deg) scale(1.13)}24%{transform:rotate(-9deg) scale(1)}36%{transform:rotate(-9deg) scale(1.08)}}
-  @keyframes stkIn{from{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(12deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  /* kod orasida chiqadigan "karimova" + yurak stikeri */
+  #term .stk{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 14px;white-space:normal;text-shadow:none;
+    animation:stkPop .6s cubic-bezier(.2,1.7,.4,1) both}
+  #term .stk svg{width:clamp(70px,20vw,110px);height:auto;filter:drop-shadow(0 4px 8px #000a) drop-shadow(0 0 16px #ff3d8a77);animation:beat 1.07s ease-in-out .6s infinite}
+  #term .stk .nm{font-family:"Marck Script","Segoe Script",cursive;font-size:clamp(40px,12vw,68px);color:#ff4f97;transform:rotate(-5deg);
+    -webkit-text-stroke:8px #fff;paint-order:stroke fill;filter:drop-shadow(0 4px 7px #000a);line-height:1.1}
+  @keyframes beat{0%,100%{transform:rotate(-10deg) scale(1)}12%{transform:rotate(-10deg) scale(1.14)}24%{transform:rotate(-10deg) scale(1)}36%{transform:rotate(-10deg) scale(1.08)}}
+  @keyframes stkPop{from{opacity:0;transform:scale(.2) rotate(14deg)}to{opacity:1;transform:scale(1)}}
   #mute{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:5;width:40px;height:40px;border-radius:50%;
     border:1px solid #ffffff30;background:#ffffff12;color:#fff;font-size:17px;display:none;align-items:center;justify-content:center;cursor:pointer}
   #title{position:fixed;left:0;right:0;top:calc(max(18px,env(safe-area-inset-top)) + 5.5vh);z-index:2;text-align:center;pointer-events:none;
@@ -58,15 +55,6 @@
 <div id="vig"></div>
 <div id="title">о нас?</div>
 <div id="term"><pre id="out"></pre>
-  <div id="stk">
-    <svg viewBox="0 0 120 110" aria-hidden="true">
-      <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7ab3"/><stop offset="1" stop-color="#e0144f"/></linearGradient></defs>
-      <path d="M60 100 C20 72 6 52 6 33 C6 16 19 6 33 6 C45 6 54 13 60 24 C66 13 75 6 87 6 C101 6 114 16 114 33 C114 52 100 72 60 100Z"
-        fill="url(#hg)" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
-      <ellipse cx="36" cy="28" rx="11" ry="7" fill="#fff" opacity=".55" transform="rotate(-30 36 28)"/>
-    </svg>
-    <div class="nm">karimova</div>
-  </div>
 </div>
 <button id="mute" aria-label="Musiqa">♪</button>
 <audio id="music" src="love%20song.mp3" loop preload="auto"></audio>
@@ -397,7 +385,7 @@ function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h);
   camera.aspect = w / h;
   const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
-  const port = camera.aspect < 0.8, dist = Math.max((port ? 2.2 : 2.75) / Math.tan(vf), (port ? 1.85 : 2.45) / Math.tan(hf));
+  const port = camera.aspect < 0.8, dist = Math.max((port ? 2.65 : 2.75) / Math.tan(vf), (port ? 2.25 : 2.45) / Math.tan(hf));
   camera.position.set(0.15, 0.6, dist); camera.lookAt(LOOK); camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
@@ -459,7 +447,8 @@ renderer.setAnimationLoop((now) => {
 
 <script>
 /* ================= TERMINAL ================= */
-const term = document.getElementById("term"), out = document.getElementById("out");
+const term = document.getElementById("term");
+let out = document.getElementById("out");
 const music = document.getElementById("music"), mute = document.getElementById("mute");
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 function hl(line) {
@@ -587,15 +576,18 @@ function startAll() {
   else { music.muted = true; music.play().then(() => { music.pause(); music.muted = false; }).catch(() => {}); }
   mute.style.display = "flex";
   typingStart();
-  document.getElementById("stk").classList.add("hide");
   let html = out.innerHTML.replace('<span id="cur"></span>', ""), li = 0, ci = 0;
-  const t0 = performance.now();
+  let t0 = performance.now(), stkDone = false;
+  const STK_AT = 30, STK = '<div class="stk"><svg viewBox="0 0 120 110" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7ab3"/><stop offset="1" stop-color="#e0144f"/></linearGradient></defs><path d="M60 100 C20 72 6 52 6 33 C6 16 19 6 33 6 C45 6 54 13 60 24 C66 13 75 6 87 6 C101 6 114 16 114 33 C114 52 100 72 60 100Z" fill="url(#hg)" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><ellipse cx="36" cy="28" rx="11" ry="7" fill="#fff" opacity=".55" transform="rotate(-30 36 28)"/></svg><span class="nm">karimova</span></div>';
   const TOTAL = SRC.reduce((n, l) => n + l.length + 1, 0), DUR = 1.7;
   (function type() {
     const k = Math.min(1, (performance.now() - t0) / 1000 / DUR), want = Math.floor(TOTAL * k * k * (1.6 - 0.6 * k));
     let done = SRC.slice(0, li).reduce((n, l) => n + l.length + 1, 0) + ci;
     if (done < want && AC) keyClick();
-    while (done < want && li < SRC.length) { ci++; done++; if (ci > SRC[li].length) { html += hl(SRC[li]) + "\n"; li++; ci = 0; if (AC && Math.random() < 0.25) keyClick(true); } }
+    while (done < want && li < SRC.length) { ci++; done++; if (ci > SRC[li].length) { html += hl(SRC[li]) + "\n"; li++; ci = 0; if (AC && Math.random() < 0.25) keyClick(true);
+      if (li === STK_AT && !stkDone) {               // stiker alohida element: kod qayta yozilsa ham animatsiyasi buzilmaydi
+        stkDone = true; t0 += 700; out.innerHTML = html + '<span class="c">// ♥ for: karimova</span>';
+        term.insertAdjacentHTML("beforeend", STK); out = document.createElement("pre"); term.appendChild(out); html = ""; break; } } }
     out.innerHTML = html + (li < SRC.length ? esc(SRC[li].slice(0, ci)) : "") + '<span id="cur"></span>';
     out.scrollIntoView(false);
     if (li < SRC.length) requestAnimationFrame(type); else logs(html);
