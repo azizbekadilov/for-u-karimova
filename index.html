@@ -20,7 +20,7 @@
   #term.glitch{animation:gl .9s steps(9) forwards}
   #term.gone{display:none}
   /* boshlang'ich ekrandagi koddan yasalgan yurak */
-  #term .hrt{color:#ff5fa8;text-shadow:0 0 6px #ff3d8a99,0 0 14px #ff3d8a55;line-height:1.05;display:inline-block;animation:hb 1.07s ease-in-out infinite}
+  #term .hrt{color:#ff5fa8;text-shadow:0 0 6px #ff3d8a99,0 0 14px #ff3d8a55}
   @keyframes hb{0%,100%{transform:scale(1)}12%{transform:scale(1.05)}24%{transform:scale(1)}36%{transform:scale(1.03)}}
   #mute{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:5;width:40px;height:40px;border-radius:50%;
     border:1px solid #ffffff30;background:#ffffff12;color:#fff;font-size:17px;display:none;align-items:center;justify-content:center;cursor:pointer}
@@ -460,11 +460,10 @@ out.innerHTML = [
   '<span class="dim">[ <span class="ok">!</span> ] shifrlangan fayl topildi: bouquet.js</span>',
   '<span class="ok">root@love</span>:~$ cat for_you.js',
   '<span class="k">const</span> <span class="f">forYou</span> = <span class="s">"karimova"</span>; <span class="c">// ♥</span>',
-  '<span class="hrt">' + codeHeart() + '</span>',
   '<span class="dim">[ ? ] ochish uchun ekranga bosing</span>', ''].join("\n") + '<span id="cur"></span>';
 
 function codeHeart() {                                  // yurak shakli faqat kod belgilaridan
-  const W = Math.min(34, Math.floor((innerWidth - 32) / 7.9)), H = Math.round(W * 0.52), TXT = "for(you){karimova}<3;", rows = [];
+  const W = Math.min(34, Math.floor((innerWidth - 32) / 7.9)), H = Math.round(W * 0.4), TXT = "for(you){karimova}<3;", rows = [];
   let k = 0;
   for (let j = 0; j < H; j++) {
     const y = 1.2 - j / (H - 1) * 2.22; let row = "";
@@ -472,11 +471,15 @@ function codeHeart() {                                  // yurak shakli faqat ko
       const x = (i / (W - 1) * 2 - 1) * 1.18, q = x * x + y * y - 1;
       row += q * q * q - x * x * y * y * y <= 0 ? TXT[k++ % TXT.length] : " ";
     }
-    rows.push(esc(row.replace(/\s+$/, "")));
+    rows.push(row.replace(/\s+$/, ""));
   }
-  return rows.join("\n");
+  return rows;
 }
 const SRC = document.getElementById("flower-src").textContent.split("\n").filter(l => l.trim() && l.length < 150).slice(0, 26);
+const HEART = codeHeart(), H0 = 13;                     // yurak qatorlari kod orasida yoziladi
+SRC.splice(H0, 0, "// ♥ for you, karimova", ...HEART);
+const isHeart = i => i > H0 && i <= H0 + HEART.length;
+const paint = (i, t) => isHeart(i) ? '<span class="hrt">' + esc(t) + '</span>' : i === H0 ? '<span class="hrt">' + esc(t) + '</span>' : hl(t);
 const LOG = ["", "<span class='ok'>root@love</span>:~$ node bouquet.js --render --webgl",
   "<span class='dim'>[ OK ]</span> shaderlar kompilyatsiya qilindi",
   "<span class='dim'>[ OK ]</span> 3 x lilium · 2 g'uncha · 5 barg · 8 460 tuk",
@@ -589,13 +592,13 @@ function startAll() {
   typingStart();
   let html = out.innerHTML.replace('<span id="cur"></span>', ""), li = 0, ci = 0;
   const t0 = performance.now();
-  const TOTAL = SRC.reduce((n, l) => n + l.length + 1, 0), DUR = 1.2;
+  const TOTAL = SRC.reduce((n, l) => n + l.length + 1, 0), DUR = 1.8;
   (function type() {
     const k = Math.min(1, (performance.now() - t0) / 1000 / DUR), want = Math.floor(TOTAL * k * k * (1.6 - 0.6 * k));
     let done = SRC.slice(0, li).reduce((n, l) => n + l.length + 1, 0) + ci;
     if (done < want && AC) keyClick();
-    while (done < want && li < SRC.length) { ci++; done++; if (ci > SRC[li].length) { html += hl(SRC[li]) + "\n"; li++; ci = 0; if (AC && Math.random() < 0.25) keyClick(true); } }
-    out.innerHTML = html + (li < SRC.length ? esc(SRC[li].slice(0, ci)) : "") + '<span id="cur"></span>';
+    while (done < want && li < SRC.length) { ci++; done++; if (ci > SRC[li].length) { html += paint(li, SRC[li]) + "\n"; li++; ci = 0; if (AC && Math.random() < 0.25) keyClick(true); } }
+    out.innerHTML = html + (li < SRC.length ? (isHeart(li) || li === H0 ? '<span class="hrt">' + esc(SRC[li].slice(0, ci)) + '</span>' : esc(SRC[li].slice(0, ci))) : "") + '<span id="cur"></span>';
     out.scrollIntoView(false);
     if (li < SRC.length) requestAnimationFrame(type); else logs(html);
   })();
